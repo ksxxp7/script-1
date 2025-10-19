@@ -1,0 +1,43 @@
+-- Script de Auto Farm Melhorado com Teleportação
+
+local function encontrarInimigoMaisProximo()
+    local inimigoMaisProximo = nil
+    local menorDistancia = math.huge
+
+    for _, inimigo in ipairs(workspace.Inimigos:GetChildren()) do
+        if inimigo:FindFirstChild("Humanoid") and inimigo.Humanoid.Health > 0 then
+            local distancia = (inimigo.Position - game.Players.LocalPlayer.Character.HumanoidRootPart.Position).magnitude
+            if distancia < menorDistancia then
+                menorDistancia = distancia
+                inimigoMaisProximo = inimigo
+            end
+        end
+    end
+
+    return inimigoMaisProximo
+end
+
+local function atacarInimigo(inimigo)
+    if inimigo then
+        game.Players.LocalPlayer.Character.Humanoid:MoveTo(inimigo.Position)
+        game.Players.LocalPlayer.Character.Humanoid:Attack(inimigo)
+    end
+end
+
+local function teleportarParaIlha(nomeDaIlha)
+    local ilha = workspace:FindFirstChild(nomeDaIlha)
+    if ilha then
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = ilha.CFrame
+    end
+end
+
+while true do
+    local inimigo = encontrarInimigoMaisProximo()
+    if inimigo then
+        atacarInimigo(inimigo)
+    else
+        -- Teleporte para uma nova ilha se nenhum inimigo for encontrado
+        teleportarParaIlha("NomeDaProximaIlha")
+    end
+    wait(1)
+end
